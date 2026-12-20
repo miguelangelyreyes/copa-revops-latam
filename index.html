@@ -4957,7 +4957,7 @@ const LOGOS = {hub:['iVBORw0KGgoAAAANSUhEUgAAAWgAAACFCAIAAAD5KvVqAAA9cElEQVR42u2
           if (lg && lg.tagName === 'DIV' && lg.querySelector('img')) { lg.style.width = (top ? 88 : 72) + 'px'; lg.style.height = (top ? 40 : 32) + 'px'; }
           nm.firstChild.textContent = (top ? ['🥇 ', '🥈 ', '🥉 '][k] : '') + o.r.nombre; nm.firstChild.style.fontSize = (top ? 22 : 17) + 'px';
           tmE.textContent = o.r.pts ? '+' + o.r.pts : ''; tmE.style.cssText = 'font:900 15px ' + FUENTE + ';color:#3CF07F;min-width:34px;text-align:right;flex:none'; pt.textContent = o.tot + ' PTS'; pt.style.cssText = 'min-width:76px;text-align:center;padding:3px 8px;border-radius:8px;flex:none;font:900 20px ' + FUENTE + ';background:#F7BE1A;color:#14141a'; c.insertBefore(f, bs); });
-        const yoK = ord.findIndex(o => o.r.yo); hl0.textContent = ultima ? (yoK === 0 ? '¡ERES EL CAMPEÓN DEL GRAND PRIX!' : 'TERMINASTE ' + (yoK + 1) + '.º DEL CAMPEONATO') : 'VAS ' + (yoK + 1) + '.º · ' + ord[yoK].tot + ' PTS'; hl0.style.color = yoK < 3 ? MED[yoK] : '#fff'; hl0.style.animation = 'copaDrop .5s both';
+        const yoK = ord.findIndex(o => o.r.yo); let desb = []; if (ultima && yoK === 0) { try { desb = window.__copaGana(YO, E.trajeYo, (E.rac.find(q => q.esYo) || {}).tipo) || []; } catch (e) { /* nada */ } } hl0.textContent = ultima ? (yoK === 0 ? '¡ERES EL CAMPEÓN DEL GRAND PRIX!' + (desb.length ? ' 🔓 DESBLOQUEASTE A ' + desb.join(' Y ') : '') : 'TERMINASTE ' + (yoK + 1) + '.º DEL CAMPEONATO') : 'VAS ' + (yoK + 1) + '.º · ' + ord[yoK].tot + ' PTS'; hl0.style.color = yoK < 3 ? MED[yoK] : '#fff'; hl0.style.animation = 'copaDrop .5s both';
         ord.forEach((o, k) => { const f = filasEl[o.r.id], dy = f._y - f.getBoundingClientRect().top; f.style.transition = 'none'; f.style.transform = 'translateY(' + dy + 'px) skewX(-9deg)'; void f.offsetHeight; f.style.transition = 'transform .95s cubic-bezier(.2,.8,.2,1) ' + (k * .05) + 's'; f.style.transform = 'skewX(-9deg)'; });
         bs.innerHTML = ''; bs.style.animation = 'copaDrop .5s 1.2s both'; if (ultima) bt('VER PODIO 🏆', GOLD, '#14141a', verPodio); else bt('SIGUIENTE CARRERA ▶', GOLD, '#14141a', sigCarrera); bt('SALIR', 'rgba(20,20,40,.9)', '#fff', salirTodo); };
       if (E.gp.i === 0) bt('SIGUIENTE CARRERA ▶', GOLD, '#14141a', sigCarrera); else bt('SIGUIENTE ▶', GOLD, '#14141a', acumula); bt('SALIR', 'rgba(20,20,40,.9)', '#fff', salirTodo); }
@@ -6036,7 +6036,12 @@ const LOGO_REVOPS_COLOR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAACbC
   /* 12 personajes: los 10 del equipo (Ariel en blanco y negro pasa a llamarse «Ariel Open to Work»), Ariel de colores y el Agente de IA */
   const ARI = CAST.find(c => c.id === 'ariel');
   if (ARI && !CAST.some(c => c.id === 'arielc')) { CAST.push(Object.assign({}, ARI, { id: 'arielc' })); HUM_INFO.arielc = HUM_INFO.ariel.slice(); HUM_INFO.arielc[1] = 'Ariel'; HUM_INFO.ariel = HUM_INFO.ariel.slice(); HUM_INFO.ariel[1] = 'Ariel Open to Work'; }
-  const AV = (() => { const l = CAST.filter(c => c.avatar && c.id !== 'arielc'), i = l.findIndex(c => c.id === 'ariel'); if (i >= 0) l.splice(i, 0, CAST.find(c => c.id === 'arielc')); const ag = CAST.find(c => c.id === 'ag_b'); if (ag) l.unshift(ag); return l; })();
+  const AV = (() => { const l = CAST.filter(c => c.avatar && c.id !== 'arielc'), i = l.findIndex(c => c.id === 'ariel'); if (i >= 0) l.splice(i, 0, CAST.find(c => c.id === 'arielc')); const ag = CAST.find(c => c.id === 'ag_b'); const ao = l.findIndex(c => c.id === 'ariel'); if (ao >= 0) l.push(l.splice(ao, 1)[0]); if (ag) l.push(ag); return l; })(); /* al final y juntos: los dos con candado */
+  /* candados: el Agente de IA y Ariel Open to Work se ganan siendo campeón del Grand Prix con una combinación */
+  const BLOQ = { ag_b: 'Sal campeón del Grand Prix con Migue y el equipo Claude', ariel: 'Sal campeón del Grand Prix con el equipo HubSpot y la Silla de escritorio' };
+  const logros = () => { try { return JSON.parse(localStorage.getItem('copa-logros') || '{}') || {}; } catch (e) { return {}; } };
+  const bloqueado = c => !!BLOQ[c.id] && !logros()[c.id];
+  window.__copaGana = (yo, equipo, tipo) => { const g = logros(), nuevos = []; if (yo === 'miguel' && equipo === 'claude' && !g.ag_b) { g.ag_b = 1; nuevos.push('AGENTE DE IA'); } if (equipo === 'hub' && tipo === 'silla' && !g.ariel) { g.ariel = 1; nuevos.push('ARIEL OPEN TO WORK'); } try { localStorage.setItem('copa-logros', JSON.stringify(g)); } catch (e) { /* nada */ } return nuevos; };
   const NOMBRE = c => c.id === 'ag_b' ? 'Agente de IA' : (HUM_INFO[c.id] && HUM_INFO[c.id][1]) || c.label || c.id;
   let idx = 0; /* siempre parte con el primero de la lista: el Agente de IA */
   const S = { grupo: null, av: null, vistoJuego: 0, activo: false, paso: 'titulo' };
@@ -6064,7 +6069,8 @@ const LOGO_REVOPS_COLOR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAACbC
     const c = AV[idx], a = v3Char(c); if (c.id === 'ariel') grisea(a); a.position.set(0, .22, 0); a.scale.setScalar(.88); if (!c.avatar) ajusta(a, .7); S.av = a; S.grupo.add(a);
     document.querySelectorAll('#ini .ficha').forEach((f, i) => f.classList.toggle('sel', i === idx)); const n = $id('ini-nombre'); if (n) n.textContent = NOMBRE(c); const k = $id('ini-cuenta'); if (k) k.textContent = (idx + 1) + ' / ' + AV.length;
   }
-  function cambia(d) { idx = (idx + d + AV.length) % AV.length; ponAvatar(); }
+  function cambia(d) { for (let k = 0; k < AV.length; k++) { idx = (idx + d + AV.length) % AV.length; if (!bloqueado(AV[idx])) break; } ponAvatar(); }
+  function pista(i) { const k = $id('ini-cuenta'); if (k) { k.textContent = '🔒 ' + BLOQ[AV[i].id]; k.style.color = '#F7BE1A'; setTimeout(() => { k.style.color = ''; k.textContent = (idx + 1) + ' / ' + AV.length; }, 3200); } }
   function camaraMenu() { const c = V3.cam; const W = innerWidth, H = innerHeight, ancha = true; c.fov = 40; c.up.set(0, 1, 0);
     if (ancha) { const dd = Math.max(4.9, 6.7 / (W / H)); /* ventanas angostas: más lejos para que el pedestal quepa en la mitad derecha */ c.position.set(300, .9, 300 + dd); c.lookAt(300, .9, 300); c.setViewOffset(W, H, -W * .25, W / H < 1.3 ? -H * .14 : 0, W, H); } else { /* pantalla alta: el personaje ocupa todo el hueco libre entre el logo y la rejilla */
       const lg = document.querySelector('#ini .logo'), rj = document.querySelector('#ini .rejilla-wrap');
@@ -6156,6 +6162,10 @@ const LOGO_REVOPS_COLOR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAACbC
       #ini .ficha{cursor:pointer;display:flex;flex-direction:column;align-items:center;padding:6px 4px 5px;border:3px solid rgba(255,255,255,.28);border-radius:16px;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(34,38,42,.78));color:#fff;font:600 clamp(9px,1.05vw,13px) Lexend,Arial;letter-spacing:.04em;text-transform:uppercase;transition:transform .12s,border-color .12s,box-shadow .12s;position:relative}
       #ini .ficha .foto{display:block;width:100%;aspect-ratio:5/6}
       #ini .ficha img{width:100%;height:100%;object-fit:contain;display:block}
+      #ini .ficha{position:relative}
+      #ini .ficha.cand img{filter:brightness(.12) grayscale(1);opacity:.7}
+      #ini .ficha.cand .fn{opacity:.6}
+      #ini .ficha .lk{position:absolute;top:34%;left:50%;transform:translate(-50%,-50%);font-size:2.2em;text-shadow:0 2px 6px #000}
       #ini .ficha:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.7)}
       #ini .ficha.sel{border-color:#F7BE1A;transform:scale(1.07);box-shadow:0 0 0 3px rgba(247,190,26,.35),0 0 26px rgba(247,190,26,.75);background:linear-gradient(180deg,rgba(247,190,26,.38),rgba(34,38,42,.82));z-index:2;font-weight:800}
       #ini .ficha .fn{margin-top:2px;min-height:2.3em;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;font-size:.88em}
@@ -6212,9 +6222,9 @@ const LOGO_REVOPS_COLOR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAACbC
   /* rejilla de personajes (como la selección de Mario Kart): una ficha por persona con su miniatura 3D */
   function armaRejilla() {
     const r = $id('ini-rej'); if (!r) return;
-    AV.forEach((c, i) => { const b = document.createElement('button'); b.className = 'ficha' + (i === idx ? ' sel' : ''); b.setAttribute('aria-label', NOMBRE(c));
-      b.innerHTML = '<span class="foto"><img alt=""></span><span class="fn">' + NOMBRE(c) + '</span>';
-      b.onclick = () => { idx = i; ponAvatar(); }; b.ondblclick = () => jugar(); r.appendChild(b); });
+    AV.forEach((c, i) => { const b = document.createElement('button'); const lk = bloqueado(c); b.className = 'ficha' + (i === idx ? ' sel' : '') + (lk ? ' cand' : ''); b.setAttribute('aria-label', NOMBRE(c));
+      b.innerHTML = '<span class="foto"><img alt=""></span><span class="fn">' + NOMBRE(c) + '</span>' + (lk ? '<span class="lk">🔒</span>' : ''); if (lk) b.title = BLOQ[c.id];
+      b.onclick = () => { if (bloqueado(AV[i])) { pista(i); return; } idx = i; ponAvatar(); }; b.ondblclick = () => { if (!bloqueado(AV[i])) jugar(); }; r.appendChild(b); });
     setTimeout(miniaturas, 60);
   }
   function miniaturas() { /* renderiza cada avatar una vez, de cuerpo entero, en un renderer aparte */
@@ -6240,7 +6250,7 @@ const LOGO_REVOPS_COLOR='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAfQAAACbC
     V3.scene.background = on ? new window.THREE.Color('#15181C') : new window.THREE.Color('#BFE3FF');
   }
   function jugar() {
-    if (!S.activo) return; YO = AV[idx].id; try { localStorage.setItem('copa-yo', YO); } catch (e) { /* nada */ }
+    if (!S.activo || bloqueado(AV[idx])) return; YO = AV[idx].id; try { localStorage.setItem('copa-yo', YO); } catch (e) { /* nada */ }
     festAudio(); muestra(false); S.vistoJuego = performance.now(); V3.cam.clearViewOffset(); V3.cam.fov = 74; V3.cam.updateProjectionMatrix(); window.__copa.abrir();
   }
   function vigila() { /* cuando el juego se cierra (Esc, SALIR, fin del podio) vuelve la pantalla de inicio */
