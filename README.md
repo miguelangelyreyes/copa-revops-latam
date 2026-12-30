@@ -1,11 +1,13 @@
 # Copa Revops LATAM
 
-Juego de carreras 3D que corre en el navegador. Un solo archivo, sin instalación ni cuenta.
+Juego de carreras 3D que corre en el navegador, sin instalación ni cuenta.
 
-- **4 pistas**, modos **Grand Prix**, **Contrarreloj** y **Entrenamiento**, y 7 poderes.
-- **12 personajes** a elegir (el equipo, Ariel en dos versiones y el Agente de IA), con escudería, vehículo y color.
-- Se juega con teclado: flechas o W A S D, poderes con 1 a 4, pausa con 5, sonido con 6, salir con Esc.
-- Mejor en pantalla grande. No funciona con pantalla táctil.
+- **8 pistas** en dos copas (**COPA REV** y **COPA OPS**), **Contrarreloj**, **Entrenamiento** y 7 poderes.
+- Personajes, equipos, 7 vehículos y colores para elegir.
+- **Computador:** flechas o W A S D, poderes con 1 a 4, pausa con 5, sonido con 6, salir con Esc.
+- **iPad y celular:** palanca a la izquierda y botones de salto, poder y derrape a la derecha. Mejor con el equipo acostado.
+- **Pantalla completa:** en Safari, Compartir → «Agregar a pantalla de inicio»; en Chrome de Android, menú → «Agregar a pantalla principal».
+- Tus avances quedan guardados solo en tu navegador.
 - Incluye three.js r128 (licencia MIT) y la tipografía Lexend (licencia OFL).
 
 Los logos de HubSpot, Google Ads, Meta y Claude pertenecen a sus respectivas empresas y aparecen solo como decoración del juego.
